@@ -300,7 +300,13 @@ def main():
     args = ap.parse_args()
     out = os.path.join(SIM, "figures")
     os.makedirs(out, exist_ok=True)
-    with open(os.path.join(args.map3d, "map3d_metrics.json")) as f:
+    metrics_path = os.path.realpath(os.path.join(args.map3d, "map3d_metrics.json"))
+    sim = os.path.join(os.path.realpath(SIM), "")
+    cwd = os.path.join(os.path.realpath(os.getcwd()), "")
+    tmp = os.path.join(os.path.realpath(tempfile.gettempdir()), "")
+    if not metrics_path.startswith(sim) and not metrics_path.startswith(cwd) and not metrics_path.startswith(tmp):
+        raise SystemExit("--map3d must be inside the repository, the working directory or the temporary directory")
+    with open(metrics_path) as f:
         m3d = json.load(f)
     with open(os.path.join(args.exploration, "exploration_log.csv")) as f:
         cov2d_end = min(float(list(csv.DictReader(f))[-1]["coverage"]), 1.0)
