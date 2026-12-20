@@ -308,7 +308,10 @@ def main():
         raise SystemExit("--map3d must be inside the repository, the working directory or the temporary directory")
     with open(metrics_path) as f:
         m3d = json.load(f)
-    with open(os.path.join(args.exploration, "exploration_log.csv")) as f:
+    log_path = os.path.realpath(os.path.join(args.exploration, "exploration_log.csv"))
+    if not log_path.startswith(sim) and not log_path.startswith(cwd) and not log_path.startswith(tmp):
+        raise SystemExit("--exploration must be inside the repository, the working directory or the temporary directory")
+    with open(log_path) as f:
         cov2d_end = min(float(list(csv.DictReader(f))[-1]["coverage"]), 1.0)
     fig1(out)
     fig2(out, args.exploration)
