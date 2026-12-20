@@ -42,7 +42,7 @@ def get_coords_from_cell_position(cell_position, map_info):
 
 
 def get_free_area_coords(map_info):
-    free_indices = np.where(map_info.map == FREE)
+    free_indices = np.nonzero(map_info.map == FREE)
     free_cells = np.asarray([free_indices[1], free_indices[0]]).T
     free_coords = get_coords_from_cell_position(free_cells, map_info)
     return free_coords
