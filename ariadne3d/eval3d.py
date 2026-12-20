@@ -7,6 +7,7 @@ import argparse
 import json
 import multiprocessing as mp
 import os
+import tempfile
 from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
@@ -57,6 +58,12 @@ def main():
     ap.add_argument("--node_pad", type=int, default=None)
     ap.add_argument("--max_step", type=int, default=None)
     args = ap.parse_args()
+    tag = f"{args.world}_tilt{args.tilt:g}" + (f"_res{args.node_res:g}" if args.node_res else "") + ("_sample" if args.sample else "")
+    out_path = os.path.realpath(os.path.join(args.out, f"eval_{tag}.json"))
+    cwd = os.path.join(os.path.realpath(os.getcwd()), "")
+    tmp = os.path.join(os.path.realpath(tempfile.gettempdir()), "")
+    if not out_path.startswith(cwd) and not out_path.startswith(tmp):
+        raise SystemExit("--out must be inside the working directory or the temporary directory")
     if args.node_res:
         os.environ["ARIADNE_NODE_RES"] = str(args.node_res)
         if args.node_res < 4:
@@ -70,7 +77,7 @@ def main():
     with ProcessPoolExecutor(args.workers, mp_context=mp.get_context("spawn")) as ex:
         for c, ep, m in ex.map(_run, jobs):
             res[c][ep] = m
-    os.makedirs(args.out, exist_ok=True)
+    os.makedirs(os.path.dirname(out_path), exist_ok=True)
     summary = {}
     common = set.intersection(*[{e for e, m in r.items() if "error" not in m} for r in res.values()])
     print(f"{len(common)} maps evaluated by every checkpoint (tilt {args.tilt} deg, world {args.world}, "
@@ -84,8 +91,7 @@ def main():
         print(f"  2D done {s['done_2d']:.0%} (explored {s['explored_rate']:.3f}) at {s['time_2d_s']:.0f} s, 3D then {s['cov3d_at_2d']:.3f}")
         print(f"  end: {s['time_s']:.0f} s, 3D {s['coverage_3d']:.3f} (wall {s['wall_cov']:.3f}, ceiling {s['ceiling_cov']:.3f})")
         print(f"  turning {s['turn_total_deg']:.0f} deg = {s['turn_time_s']:.0f} s, distance {s['travel_dist']:.0f} m, {s['steps']:.0f} steps")
-    tag = f"{args.world}_tilt{args.tilt:g}" + (f"_res{args.node_res:g}" if args.node_res else "") + ("_sample" if args.sample else "")
-    with open(os.path.join(args.out, f"eval_{tag}.json"), "w") as f:
+    with open(out_path, "w") as f:
         json.dump({"summary": summary, "per_map": {c: {str(k): v for k, v in r.items()} for c, r in res.items()}}, f, indent=1)
 
 
