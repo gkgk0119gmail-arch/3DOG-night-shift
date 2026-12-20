@@ -318,7 +318,10 @@ def main():
     fig3(out, m3d, cov2d_end)
     fig4(out, args.exploration, m3d)
     if os.path.exists(args.mount):
-        with open(args.mount) as f:
+        mount_path = os.path.realpath(args.mount)
+        if not mount_path.startswith(sim) and not mount_path.startswith(cwd) and not mount_path.startswith(tmp):
+            raise SystemExit("--mount must be inside the repository, the working directory or the temporary directory")
+        with open(mount_path) as f:
             fig5(out, json.load(f))
     print("wrote", sorted(os.listdir(out)))
 
