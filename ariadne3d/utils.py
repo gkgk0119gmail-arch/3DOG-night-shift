@@ -116,7 +116,7 @@ def get_frontier_in_map(map_info):
     unknown_neighbor = unknown[2:][:, 1:x_len + 1] + unknown[:y_len][:, 1:x_len + 1] + unknown[1:y_len + 1][:, 2:] \
                        + unknown[1:y_len + 1][:, :x_len] + unknown[:y_len][:, 2:] + unknown[2:][:, :x_len] + \
                        unknown[2:][:, 2:] + unknown[:y_len][:, :x_len]
-    free_cell_indices = np.where(map_info.map.ravel(order='F') == FREE)[0]
+    free_cell_indices = np.nonzero(map_info.map.ravel(order='F') == FREE)[0]
     frontier_cell_1 = np.where(1 < unknown_neighbor.ravel(order='F'))[0]
     frontier_cell_2 = np.where(unknown_neighbor.ravel(order='F') < 8)[0]
     frontier_cell_indices = np.intersect1d(frontier_cell_1, frontier_cell_2)
