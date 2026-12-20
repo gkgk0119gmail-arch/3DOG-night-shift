@@ -76,9 +76,12 @@ def main():
     print(f"scanned {len(sk):,} | GT {len(gk):,} ({hit.mean():.1%} scanned at {g} m) | path {len(traj)}")
     tpl = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "map3d_viewer_template.html")).read()
     out = os.path.join(args.dir, "map3d_viewer.html")
-    with open(out, "w") as f:
+    out_path = os.path.realpath(out)
+    if not out_path.startswith(repo) and not out_path.startswith(cwd) and not out_path.startswith(tmp):
+        raise SystemExit("dir must be inside the repository, the working directory or the temporary directory")
+    with open(out_path, "w") as f:
         f.write(tpl.replace("/*__DATA__*/null", json.dumps(data)))
-    print(f"wrote {out} ({os.path.getsize(out) / 1e6:.1f} MB)")
+    print(f"wrote {out} ({os.path.getsize(out_path) / 1e6:.1f} MB)")
 
 
 if __name__ == "__main__":
