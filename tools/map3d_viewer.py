@@ -12,6 +12,7 @@ import base64
 import csv
 import json
 import os
+import tempfile
 
 import numpy as np
 
@@ -36,8 +37,15 @@ def main():
     ap.add_argument("--exploration", default=None)
     ap.add_argument("--grid", type=float, default=0.2)
     args = ap.parse_args()
+    metrics_path = os.path.realpath(os.path.join(args.dir, "map3d_metrics.json"))
+    repo = os.path.join(os.path.dirname(os.path.dirname(os.path.realpath(__file__))), "")
+    cwd = os.path.join(os.path.realpath(os.getcwd()), "")
+    tmp = os.path.join(os.path.realpath(tempfile.gettempdir()), "")
+    if not metrics_path.startswith(repo) and not metrics_path.startswith(cwd) and not metrics_path.startswith(tmp):
+        raise SystemExit("dir must be inside the repository, the working directory or the temporary directory")
     d = np.load(os.path.join(args.dir, "map3d_viewer.npz"))
-    met = json.load(open(os.path.join(args.dir, "map3d_metrics.json")))
+    with open(metrics_path) as f:
+        met = json.load(f)
     g = args.grid
     scanned, gt, cov, traj = d["scanned"], d["gt"], d["covered"], d["traj"]
     origin = np.minimum(scanned.min(0), gt.min(0)) - g
