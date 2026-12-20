@@ -57,8 +57,11 @@ def main():
     hit = frac >= 0.5
 
     cov2d = []
-    if args.exploration and os.path.exists(os.path.join(args.exploration, "exploration_log.csv")):
-        with open(os.path.join(args.exploration, "exploration_log.csv")) as f:
+    log_path = os.path.realpath(os.path.join(args.exploration or "", "exploration_log.csv"))
+    if args.exploration and os.path.exists(log_path):
+        if not log_path.startswith(repo) and not log_path.startswith(cwd) and not log_path.startswith(tmp):
+            raise SystemExit("--exploration must be inside the repository, the working directory or the temporary directory")
+        with open(log_path) as f:
             cov2d = [(float(r["time_s"]), float(r["coverage"])) for r in csv.DictReader(f)]
         step = max(1, len(cov2d) // 120)
         cov2d = cov2d[::step] + [cov2d[-1]]
