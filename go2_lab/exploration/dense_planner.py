@@ -39,7 +39,7 @@ class DensePlanner:
         from utils import MapInfo
 
         self.P, self._MapInfo, self._sample = P, MapInfo, Belief3D.sample
-        ck = torch.load(checkpoint or DEFAULT_CKPT, map_location="cpu", weights_only=False)
+        ck = torch.load(checkpoint or DEFAULT_CKPT, map_location="cpu", weights_only=True)
         in_dim = ck["policy_model"]["initial_embedding.weight"].shape[1]
         net = PolicyNet(in_dim, P.EMBEDDING_DIM)
         net.load_state_dict(ck["policy_model"])
