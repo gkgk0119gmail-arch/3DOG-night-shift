@@ -12,6 +12,7 @@ import argparse
 import csv
 import json
 import os
+import tempfile
 
 import matplotlib
 
@@ -169,7 +170,13 @@ def fig3(out, m3d, cov2d_end):
 
 
 def fig4(out, exploration, m3d):
-    with open(os.path.join(exploration, "exploration_log.csv")) as f:
+    log_path = os.path.realpath(os.path.join(exploration, "exploration_log.csv"))
+    sim = os.path.join(os.path.realpath(SIM), "")
+    cwd = os.path.join(os.path.realpath(os.getcwd()), "")
+    tmp = os.path.join(os.path.realpath(tempfile.gettempdir()), "")
+    if not log_path.startswith(sim) and not log_path.startswith(cwd) and not log_path.startswith(tmp):
+        raise SystemExit("--exploration must be inside the repository, the working directory or the temporary directory")
+    with open(log_path) as f:
         rows = list(csv.DictReader(f))
     t2 = [float(r["time_s"]) for r in rows]
     c2 = [100 * min(float(r["coverage"]), 1.0) for r in rows]
