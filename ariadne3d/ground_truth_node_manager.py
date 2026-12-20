@@ -68,7 +68,6 @@ class GroundTruthNodeManager:
         node_utility = utility.reshape(-1, 1)
         node_guidepost = explored_sign.reshape(-1, 1)
         node_guidepost2 = guidepost.reshape(-1, 1)
-        current_index = current_index
         edge_mask = adjacent_matrix
         current_edge = neighbor_indices
         n_node = node_coords.shape[0]
