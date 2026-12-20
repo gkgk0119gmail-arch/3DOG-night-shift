@@ -135,7 +135,6 @@ class NodeManager:
         # the path does not include the start
         if not self.check_node_exist_in_dict(start):
             print(start)
-            Warning("start position is not in node dict")
             return [], 1e8
         if not self.check_node_exist_in_dict(destination):
             Warning("end position is not in node dict")
