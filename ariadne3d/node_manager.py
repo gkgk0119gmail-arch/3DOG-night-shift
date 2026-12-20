@@ -137,7 +137,6 @@ class NodeManager:
             print(start)
             return [], 1e8
         if not self.check_node_exist_in_dict(destination):
-            Warning("end position is not in node dict")
             return [], 1e8
 
         if start[0] == destination[0] and start[1] == destination[1]:
