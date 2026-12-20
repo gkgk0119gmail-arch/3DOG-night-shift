@@ -10,6 +10,7 @@ import argparse
 import glob
 import os
 import re
+import tempfile
 
 import imageio.v2 as iio2
 import imageio.v3 as iio
@@ -31,9 +32,13 @@ def main():
     ap.add_argument("--panel_title", default="")
     args = ap.parse_args()
 
+    img_glob = os.path.realpath(os.path.join(args.images, args.prefix + "*s.png"))
+    cwd = os.path.join(os.path.realpath(os.getcwd()), "")
+    tmp = os.path.join(os.path.realpath(tempfile.gettempdir()), "")
+    if not img_glob.startswith(cwd) and not img_glob.startswith(tmp):
+        raise SystemExit("images must be inside the working directory or the temporary directory")
     pat = re.compile(re.escape(args.prefix) + r"([0-9.]+)s\.png$")
-    imgs = sorted((float(pat.search(f).group(1)), f) for f in glob.glob(os.path.join(args.images, args.prefix + "*s.png"))
-                  if pat.search(f))
+    imgs = sorted((float(pat.search(f).group(1)), f) for f in glob.glob(img_glob) if pat.search(f))
     if not imgs:
         raise SystemExit(f"no {args.prefix}*s.png images in {args.images}")
     times = np.array([t for t, _ in imgs])
