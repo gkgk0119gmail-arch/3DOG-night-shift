@@ -16,7 +16,7 @@ def _widen(state, key, new_in):
 
 def load_pretrained(path, device="cpu"):
     """Returns policy, q1, q2 (and log_alpha) from an original (4 / 5 input) or our (6 / 7 input) checkpoint."""
-    ck = torch.load(path, map_location="cpu", weights_only=False)
+    ck = torch.load(path, map_location="cpu", weights_only=True)
     policy = PolicyNet(NODE_INPUT_DIM, EMBEDDING_DIM)
     q1, q2 = QNet(NODE_INPUT_DIM + 1, EMBEDDING_DIM), QNet(NODE_INPUT_DIM + 1, EMBEDDING_DIM)
     policy.load_state_dict(_widen(dict(ck["policy_model"]), "initial_embedding.weight", NODE_INPUT_DIM))
