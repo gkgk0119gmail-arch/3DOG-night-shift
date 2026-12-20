@@ -15,6 +15,7 @@ Efficiency (from exploration_log.csv): time and distance to 50/75/90/95/99 % cov
 import argparse
 import csv
 import os
+import tempfile
 
 import numpy as np
 from scipy import ndimage
@@ -76,7 +77,12 @@ def main():
 
 
 def efficiency(run_dir):
-    with open(os.path.join(run_dir, "exploration_log.csv")) as f:
+    log_path = os.path.realpath(os.path.join(run_dir, "exploration_log.csv"))
+    cwd = os.path.join(os.path.realpath(os.getcwd()), "")
+    tmp = os.path.join(os.path.realpath(tempfile.gettempdir()), "")
+    if not log_path.startswith(cwd) and not log_path.startswith(tmp):
+        raise SystemExit("run_dir must be inside the working directory or the temporary directory")
+    with open(log_path) as f:
         rows = list(csv.DictReader(f))
     if rows:
         t = np.array([float(r["time_s"]) for r in rows])
